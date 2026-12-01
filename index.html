@@ -162,7 +162,7 @@
 
     <header>
       <h1>skills</h1>
-      <p class="tagline">68 agent skills I use daily across Cursor and Claude Code.</p>
+      <p class="tagline">74 agent skills I use daily across Cursor and Claude Code.</p>
       <p>
         <a class="cta primary" href="#install">Install</a>
         <a class="cta" href="https://github.com/tomimor/skills">View on GitHub</a>
@@ -400,7 +400,7 @@
             <a href="skills/impeccable/SKILL.md">impeccable</a>
             <span class="badge vendor">vendor</span>
           </div>
-          <p>Design, critique, polish, and animate frontend interfaces. 24 internal commands (<code>shape</code>, <code>audit</code>, <code>critique</code>, <code>animate</code>, <code>polish</code>, <code>live</code>, <code>generate</code>, …; <code>craft</code> is now a deprecated alias). Its <code>impeccable context</code> launcher downloads a self-contained binary on first run, no Node required. v4.4.0, from <a href="https://github.com/pbakaus/impeccable">pbakaus/impeccable</a>.</p>
+          <p>Design, critique, polish, and animate frontend interfaces. 24 internal commands (<code>shape</code>, <code>audit</code>, <code>critique</code>, <code>animate</code>, <code>polish</code>, <code>live</code>, <code>generate</code>, …; <code>craft</code> is now a deprecated alias). Its <code>impeccable context</code> launcher downloads a self-contained binary on first run, no Node required. v4.12.1, from <a href="https://github.com/pbakaus/impeccable">pbakaus/impeccable</a>.</p>
         </div>
         <div class="skill">
           <div class="skill-head">
@@ -484,7 +484,7 @@
             <a href="skills/modern-web-guidance/SKILL.md">modern-web-guidance</a>
             <span class="badge vendor">vendor</span>
           </div>
-          <p>Looks up Chrome's <a href="https://developer.chrome.com/docs/modern-web-guidance">Modern Web Guidance</a> for a UI task (<code>npx modern-web-guidance</code> search and retrieve, with Baseline data), applies it, then checks the built page in a real browser with the <code>agent-browser</code> CLI: layout shift (CLS before and after), reduced motion, light/dark color scheme, and dialog focus and inertness. Reports one row per rule with recorded evidence; a rule with no browser check stays unverified. Needs the <code>agent-browser</code> CLI, Node, and <code>ffmpeg</code> for recordings. v0.43.0, from <a href="https://github.com/vercel-labs/agent-browser">vercel-labs/agent-browser</a>.</p>
+          <p>Looks up Chrome's <a href="https://developer.chrome.com/docs/modern-web-guidance">Modern Web Guidance</a> for a UI task (<code>npx modern-web-guidance</code> search and retrieve, with Baseline data), applies it, then checks the built page in a real browser with the <code>agent-browser</code> CLI: layout shift (CLS before and after), reduced motion, light/dark color scheme, and dialog focus and inertness. Reports one row per rule with recorded evidence; a rule with no browser check stays unverified. Needs the <code>agent-browser</code> CLI, Node, and <code>ffmpeg</code> for recordings. v0.45.0, from <a href="https://github.com/vercel-labs/agent-browser">vercel-labs/agent-browser</a>.</p>
         </div>
       </div>
 
@@ -595,7 +595,7 @@
             <a href="skills/remotion-best-practices/SKILL.md">remotion-best-practices</a>
             <span class="badge vendor">vendor</span>
           </div>
-          <p>Router for all <a href="https://github.com/remotion-dev/skills">Remotion</a> skills (programmatic video creation in React): create, markup, maps, captions, render, studio, SaaS, interactivity, docs, upgrade, multimedia. Only the router is linked here since it bundles the rest.</p>
+          <p>Router for all <a href="https://github.com/remotion-dev/skills">Remotion</a> skills (programmatic video creation in React): create, markup, elements, maps, captions, render, studio, SaaS, interactivity, docs, upgrade, multimedia, license. Only the router is linked here since it bundles the rest.</p>
         </div>
         <div class="skill">
           <div class="skill-head">
@@ -621,7 +621,7 @@
       </div>
 
       <h3>Cloudflare</h3>
-      <p>All from <a href="https://github.com/cloudflare/skills">cloudflare/skills</a> (v1.0.2). Most bias toward retrieving current Cloudflare docs over pre-trained knowledge.</p>
+      <p>All from <a href="https://github.com/cloudflare/skills">cloudflare/skills</a> (v1.0.4). Most bias toward retrieving current Cloudflare docs over pre-trained knowledge.</p>
       <div class="skills">
         <div class="skill">
           <div class="skill-head">
@@ -642,6 +642,13 @@
           </div>
           <p>Profile or debug CPU usage and memory allocation in deployed Workers and Durable Objects, then use the findings to optimize code.</p>
         </div>
+        <div class="skill">
+          <div class="skill-head">
+            <a href="skills/workers-development/SKILL.md">workers-development</a>
+            <span class="badge vendor">vendor</span>
+          </div>
+          <p>Run, inspect, and debug Workers in local development with <code>cf dev</code>, <code>wrangler dev</code>, or the Cloudflare Vite plugin, using Local Explorer to read and seed binding data and query local traces and logs. Routes production debugging to Workers observability.</p>
+        </div>
           <p>Write, review, and configure Workers against production best practices.</p>
         </div>
         <div class="skill">
@@ -655,6 +662,13 @@
             <span class="badge vendor">vendor</span>
           </div>
           <p>Find and run commands with Cloudflare's official <code>cf</code> CLI (beta): sign-in and profiles, deploys, DNS, D1, KV, R2, and choosing between <code>cf</code> and Wrangler.</p>
+        </div>
+        <div class="skill">
+          <div class="skill-head">
+            <a href="skills/cloudflare-app-bootstrap/SKILL.md">cloudflare-app-bootstrap</a>
+            <span class="badge vendor">vendor</span>
+          </div>
+          <p>Get an existing Workers app to a working local request: connect its bindings, secrets, and initial data, then verify real application behavior.</p>
         </div>
           <p>Run or troubleshoot Wrangler commands and configure Worker projects for local dev, deploys, and resource management.</p>
         </div>
@@ -695,6 +709,13 @@
         </div>
         <div class="skill">
           <div class="skill-head">
+            <a href="skills/frameworks-on-cloudflare/SKILL.md">frameworks-on-cloudflare</a>
+            <span class="badge vendor">vendor</span>
+          </div>
+          <p>Build, migrate, and deploy framework apps on Workers: Astro, SvelteKit, React Router, TanStack Start, Nuxt, Hono, or a React or Vue SPA.</p>
+        </div>
+        <div class="skill">
+          <div class="skill-head">
             <a href="skills/nextjs-on-cloudflare/SKILL.md">nextjs-on-cloudflare</a>
             <span class="badge vendor">vendor</span>
           </div>
@@ -716,6 +737,20 @@
             <span class="badge vendor">vendor</span>
           </div>
           <p>Build and troubleshoot K2 Streams durable logs: stream setup, producing from Workers or HTTP, retention, and consuming through subscriptions.</p>
+        </div>
+        <div class="skill">
+          <div class="skill-head">
+            <a href="skills/artifacts/SKILL.md">artifacts</a>
+            <span class="badge vendor">vendor</span>
+          </div>
+          <p>Build, debug, or review code that uses Cloudflare Artifacts (Git-compatible versioned storage) from Workers, the REST API, or Git clients: the <code>env.ARTIFACTS</code> binding, creating, forking, or importing repositories, repo-scoped tokens, and pushing commits from a Worker.</p>
+        </div>
+        <div class="skill">
+          <div class="skill-head">
+            <a href="skills/flagship/SKILL.md">flagship</a>
+            <span class="badge vendor">vendor</span>
+          </div>
+          <p>Build, debug, or review code that uses Flagship feature flags from Workers, OpenFeature SDKs, the evaluation API, or Wrangler: targeting rules, percentage rollouts and A/B splits, kill switches, and local flag stores.</p>
         </div>
           <p>Build and troubleshoot Basin analytics workflows: stream data into R2 Iceberg tables with Basin Pipelines, manage Basin Catalog, and query with Basin SQL.</p>
         </div>
@@ -748,6 +783,13 @@
             <span class="badge vendor">vendor</span>
           </div>
           <p>Plan migrations from VPN, SWG, or SASE platforms to Cloudflare One: policy mapping, parity gaps, rollout.</p>
+        </div>
+        <div class="skill">
+          <div class="skill-head">
+            <a href="skills/gateway-workers/SKILL.md">gateway-workers</a>
+            <span class="badge vendor">vendor</span>
+          </div>
+          <p>Build, debug, or review Workers invoked by the Forward action in Gateway HTTP policies, including the <code>GatewayMiddleware</code> entrypoint, Gateway types, context, and continuation.</p>
         </div>
       </div>
     </section>
