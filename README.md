@@ -161,7 +161,7 @@ Vendor skills are third-party packs tracked as git submodules under `vendor/` an
 | improve | [shadcn/improve](https://github.com/shadcn/improve) | v1.0.0 | `improve` |
 | Remotion | [remotion-dev/skills](https://github.com/remotion-dev/skills) | v4.0.529 (2026-09-25) | `remotion-best-practices` (router that bundles the 11 per-topic skills) |
 | Emil Kowalski | [emilkowalski/skill](https://github.com/emilkowalski/skill) | main (2026-09-24) | `review-animations`, `emil-design-eng`, `animation-vocabulary`, `apple-design`. Upstream also ships `animate`, `animate-expo`, `improve-animations`, `find-animation-opportunities`, `prototype`, `pick-ui-library`, `mobile-native`, `ask-sonner`, `write-swift`; add any of them to the `emil` entry in `VENDOR_SKILLS` to link it |
-| Cloudflare | [cloudflare/skills](https://github.com/cloudflare/skills) | v1.0.2 (2026-10-12) | All 18 skills (see [☁️ Cloudflare](#️-cloudflare)) |
+| Cloudflare | [cloudflare/skills](https://github.com/cloudflare/skills) | v1.0.2 (2026-10-12) | 18 skills (see [☁️ Cloudflare](#️-cloudflare)), pinned in `VENDOR_SKILLS` so that new upstream skills are opt-in |
 | Jakub Krehel | [jakubkrehel/skills](https://github.com/jakubkrehel/skills) | v1.10.3 (2026-10-10) | `state-machine`, `break`, `variant`. Upstream also ships `better-interface`, `better-ui`, `better-typography`, `better-colors`, `better-accessibility`, `better-layout`, `better-writing`, `interface-review`, `explain-interface`, `build-design`; add any of them to the `jakubkrehel` entry in `VENDOR_SKILLS` to link it |
 | Anatomy | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | v1.0.0+ main (2026-10-12) | `anatomy` (the repo root is the skill, so its entry uses `.` as the skills path) |
 | snapcn | [snapcndev/snapcn](https://github.com/snapcndev/snapcn) | main (2026-10-13) | `snapcn`, `remotion-product-demo`, `remotion-launch-video`. Upstream also ships `remotion-motion-graphics`, `remotion-logo-animation`, `remotion-explainer-video`, `remotion-kinetic-typography`; add any of them to the `snapcn` entry in `VENDOR_SKILLS` to link it |
@@ -171,7 +171,7 @@ Vendor skills are third-party packs tracked as git submodules under `vendor/` an
 
 ```bash
 ./install.sh --self   # once: links the repo into ~/.cursor and ~/.claude and adds a `skills` command to your PATH
-skills update         # from any folder: git pull, update the vendor packs, re-link every skill
+skills update         # from any folder: git pull, update the vendor packs (as a merged PR), re-link every skill
 ```
 
 `skills` is this same script, so `skills` alone opens the menu and every flag below works with it too.
@@ -184,10 +184,16 @@ skills update         # from any folder: git pull, update the vendor packs, re-l
 
 Pass names to update only some of them, e.g. `./install.sh --update-vendor impeccable cloudflare`.
 
-The command prints one line per vendor (old → new version and commit count), notes skills that upstream added or
-that are left dangling, stages the new submodule pointers, and ends with a prompt to paste into a coding agent that
-finishes the job (README versions, catalogs, commit). On a terminal the prompt is also copied to the clipboard. A
-vendor that fails to update is reported with git's error and does not stop the others.
+The command prints one line per vendor (old → new version and commit count) and notes skills that upstream added
+or that are left dangling. It then finishes the update itself: it writes the new versions into this README and
+`index.html`, commits on a `vendor-update-*` branch, opens a pull request with the [GitHub CLI](https://cli.github.com),
+waits for CI, squash-merges, and pulls the result. A vendor that fails to update is reported with git's error and
+does not stop the others.
+
+It keeps the update local, and prints a prompt to paste into a coding agent, when a person has to look first: a
+linked skill was removed upstream, the catalogs are out of sync, the clone has other uncommitted changes or is not
+on the default branch, or you passed `--no-pr`. Without `gh` it pushes the branch and prints the link to open the
+pull request yourself. If CI fails, the pull request is left open.
 
 <details>
 <summary><strong>Add a new vendor</strong></summary>
@@ -247,8 +253,9 @@ cp -r skills/pr-dashboard ~/.claude/skills/     # Claude Code
 | `--symlink` | Symlink skills into the target instead of copying (live edits) |
 | `--self` | Wire this repo into your own `~/.cursor` and `~/.claude` with edit-once symlinks |
 | `--check` | Validate frontmatter, `SKILLS`-array sync, and that `README.md` and `index.html` list every skill with the right count, then exit (used in CI) |
-| `update` | Pull this repo, update the vendor packs, and re-link every skill into `~/.cursor` and `~/.claude`. Once `--self` has run it works from any folder as `skills update` |
-| `--update-vendor [name...]` | Update vendor submodules to their latest upstream (all, or only the named ones), re-link their skills, stage the new pointers, and report what changed |
+| `update` | Pull this repo, update the vendor packs, publish that update as a pull request it merges once CI passes, and re-link every skill into `~/.cursor` and `~/.claude`. Once `--self` has run it works from any folder as `skills update` |
+| `--update-vendor [name...]` | Update vendor submodules to their latest upstream (all, or only the named ones), re-link their skills, and publish the result as a merged pull request |
+| `--no-pr` | With `update` or `--update-vendor`: keep the vendor update local instead of opening a pull request |
 
 ## Platform compatibility
 

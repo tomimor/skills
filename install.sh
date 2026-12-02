@@ -43,11 +43,11 @@ SKILLS=(
 )
 
 VENDOR_SKILLS=(
-  "impeccable:pbakaus/impeccable:.claude/skills"
+  "impeccable:pbakaus/impeccable:.claude/skills:impeccable"
   "remotion:remotion-dev/skills:skills:remotion-best-practices"
-  "improve:shadcn/improve:skills"
+  "improve:shadcn/improve:skills:improve"
   "emil:emilkowalski/skill:skills:review-animations,emil-design-eng,animation-vocabulary,apple-design"
-  "cloudflare:cloudflare/skills:skills"
+  "cloudflare:cloudflare/skills:skills:agents-sdk,basin,cf-cli,cloudflare,cloudflare-email-service,cloudflare-one,cloudflare-one-migrations,durable-objects,k2,nextjs-on-cloudflare,sandbox-migrate-to-next,sandbox-next,sandbox-stable,turnstile-spin,web-perf,workers-best-practices,workers-profiling,wrangler"
   "jakubkrehel:jakubkrehel/skills:skills:state-machine,break,variant"
   "anatomy:wheresryan22/anatomy:."
   "snapcn:snapcndev/snapcn:skills:snapcn,remotion-product-demo,remotion-launch-video"
@@ -59,6 +59,7 @@ INSTALL_ALL=false
 SINGLE_SKILL=""
 FORCE=false
 UPDATE=false
+NO_PR=false
 UPDATE_VENDOR=false
 VENDOR_FAILED=0
 VENDOR_PENDING=false
@@ -419,7 +420,9 @@ usage() {
 |README/index.html catalogs, then exit
 --update-vendor [name...]|Update vendor submodules to their latest upstream
 |(all, or only the named ones), re-link their skills,
-|stage the pointers, and report what changed
+|and publish the result as a merged pull request
+--no-pr|With update or --update-vendor: keep the vendor update
+|local instead of opening a pull request
 -h, --help|Show this help message
 EOF
   echo ""
@@ -815,49 +818,243 @@ copy_to_clipboard() {
   fi
 }
 
-# For every staged vendor pointer, prints a prompt to paste into a coding agent
-# that finishes the update (README versions, catalogs, commit), and sets
-# VENDOR_PENDING. It reads the index rather than this run, so a later run
-# still offers the prompt for what an earlier one left unfinished.
+# A vendor's version as the README vendor table writes it: "v1.2.3 (2026-01-02)"
+# from the version it declares, else its last tag (with a plus when the
+# checkout is past it), else "main".
+vendor_label() {
+  local dir="$SCRIPT_DIR/vendor/$1" version tag when
+  version=$(vendor_version "$1" "$2")
+  when=$(git -C "$dir" log -1 --date=short --format=%cd)
+  tag=$(git -C "$dir" describe --tags --abbrev=0 2>/dev/null || true)
+  if [[ -n "$version" ]]; then
+    echo "v$version ($when)"
+  elif [[ -z "$tag" ]]; then
+    echo "main ($when)"
+  elif git -C "$dir" describe --tags --exact-match &>/dev/null; then
+    echo "$tag ($when)"
+  else
+    echo "$tag+ main ($when)"
+  fi
+}
+
+# Brings README.md and index.html in line with a vendor's checked-out version:
+# its row in the README vendor table (the version, and the "also ships" list
+# where the row has one) and the version quoted next to its repo link elsewhere.
+sync_vendor_docs() {
+  local vendor_name="$1" repo="$2" skills_subdir="$3" label="$4"
+  local readme="$SCRIPT_DIR/README.md" old new extras="" skill file tmp
+  old=$(readme_vendor_version "$repo")
+  old="${old%% *}"; old="${old%+}"
+  new="${label%% *}"; new="${new%+}"
+
+  while IFS= read -r skill; do
+    [[ -z "$skill" || -e "$SCRIPT_DIR/skills/$skill" ]] || extras+="${extras:+, }\`$skill\`"
+  done <<< "$(vendor_skill_names "$vendor_name" "$skills_subdir")"
+
+  tmp=$(mktemp)
+  awk -F'|' -v OFS='|' -v link="](https://github.com/$repo)" -v label="$label" -v extras="$extras" '
+    /^## Vendor skills/ { table = 1 }
+    table && index($3, link) {
+      $4 = " " label " "
+      if (extras != "" && match($0, /also ships `[^;]*; add any/)) {
+        $0 = substr($0, 1, RSTART - 1) "also ships " extras "; add any" substr($0, RSTART + RLENGTH)
+      }
+    }
+    { print }
+  ' "$readme" > "$tmp" && cat "$tmp" > "$readme"
+
+  # "v1.0.2" must not match inside "v1.0.20", so a digit right after is no match.
+  if [[ "$old" != "$new" && "$old" == v[0-9]* && "$new" == v[0-9]* ]]; then
+    for file in "$readme" "$SCRIPT_DIR/index.html"; do
+      awk -v slug="github.com/$repo" -v old="$old" -v new="$new" '
+        index($0, slug) {
+          out = ""; rest = $0
+          while ((i = index(rest, old)) > 0) {
+            after = substr(rest, i + length(old), 1)
+            out = out substr(rest, 1, i - 1) (after ~ /[0-9]/ ? old : new)
+            rest = substr(rest, i + length(old))
+          }
+          $0 = out rest
+        }
+        { print }
+      ' "$file" > "$tmp" && cat "$tmp" > "$file"
+    done
+  fi
+  rm -f "$tmp"
+}
+
+# Name of the branch pull requests are opened against.
+default_branch() {
+  local ref
+  ref=$(git -C "$SCRIPT_DIR" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
+  if [[ -n "$ref" ]]; then
+    echo "${ref#origin/}"
+  elif git -C "$SCRIPT_DIR" show-ref --verify --quiet refs/remotes/origin/main; then
+    echo main
+  else
+    echo master
+  fi
+}
+
+# https://github.com/owner/repo for this clone's origin, whatever form its URL takes.
+origin_url() {
+  local url
+  url=$(git -C "$SCRIPT_DIR" remote get-url origin 2>/dev/null || echo "$REPO_URL")
+  url="${url%.git}"
+  case "$url" in
+    ssh://git@*) url="https://${url#ssh://git@}" ;;
+    git@*:*) url="${url#git@}"; url="https://${url%%:*}/${url#*:}" ;;
+  esac
+  echo "$url"
+}
+
+repo_gh() { (cd "$SCRIPT_DIR" && gh "$@"); }
+
+# One red line plus the last lines of whatever the failed command printed.
+report_failure() {
+  echo "  ${C_RED}✗ $1${C_RESET}"
+  printf '%s\n' "$RUN_OUT" | grep -v '^[[:space:]]*$' | tail -3 | sed 's/^/      /'
+}
+
+# Commits the staged vendor update on its own branch, opens a pull request,
+# waits for CI, squash-merges it and pulls the result. $1 commit message and
+# pull request title, $2 pull request body, $3 base branch. Returns non-zero,
+# having said why and where things stand, whenever it stops short of a merge.
+publish_vendor_update() {
+  local message="$1" body="$2" base="$3" branch compare url status tries=0
+  local -a g=(git -C "$SCRIPT_DIR")
+  "${g[@]}" add -- README.md index.html
+  branch="vendor-update-$("${g[@]}" write-tree | cut -c1-10)"
+  compare="$(origin_url)/compare/$base...$branch?expand=1"
+
+  # The branch name comes from the content, so the same update is never pushed twice.
+  if "${g[@]}" ls-remote --exit-code --heads origin "$branch" &>/dev/null; then
+    warn "This update is already pushed as $branch. Finish its pull request:"
+    echo "      $compare"
+    return 1
+  fi
+
+  if ! RUN_OUT=$("${g[@]}" checkout -q -B "$branch" 2>&1 && "${g[@]}" commit -q -m "$message" 2>&1); then
+    report_failure "Could not commit the vendor update"
+    "${g[@]}" checkout -q "$base" 2>/dev/null || true
+    return 1
+  fi
+  if ! spin "Pushing $branch" "${g[@]}" push --quiet -u origin "$branch"; then
+    report_failure "Could not push $branch"
+    # Back to the base branch with the update staged again, as it was.
+    "${g[@]}" checkout -q "$base" && "${g[@]}" cherry-pick -n "$branch" &>/dev/null || true
+    "${g[@]}" branch -q -D "$branch" &>/dev/null || true
+    return 1
+  fi
+  "${g[@]}" checkout -q "$base"
+
+  if ! command -v gh &>/dev/null; then
+    ok "Pushed $branch"
+    warn "The GitHub CLI (gh) is not installed, so open the pull request yourself:"
+    echo "      $compare"
+    return 1
+  fi
+  if ! spin "Opening the pull request" repo_gh pr create --base "$base" --head "$branch" --title "$message" --body "$body"; then
+    report_failure "Could not open the pull request"
+    echo "      The branch is pushed, so open it yourself: $compare"
+    return 1
+  fi
+  url=$(printf '%s\n' "$RUN_OUT" | grep -o 'https://[^ ]*/pull/[0-9]*' | tail -1 || true)
+  ok "Pull request  ${url:-opened}"
+
+  # CI takes a moment to register on a new pull request, and until it does gh
+  # says there are no checks.
+  while true; do
+    status=0
+    spin "Waiting for CI" repo_gh pr checks "$branch" --watch --interval 5 || status=$?
+    [[ $status -ne 0 ]] || break
+    if [[ "$RUN_OUT" != *"no checks reported"* ]]; then
+      report_failure "CI did not pass, so the pull request is left open: $url"
+      return 1
+    fi
+    if (( tries >= 8 )); then
+      warn "No CI checks showed up, so the pull request is left open: $url"
+      return 1
+    fi
+    tries=$((tries + 1))
+    sleep 4
+  done
+
+  if ! spin "Merging" repo_gh pr merge "$branch" --squash --delete-branch; then
+    report_failure "Could not merge the pull request: $url"
+    return 1
+  fi
+  spin "Pulling the merge" "${g[@]}" pull --ff-only --quiet || report_failure "Merged, but could not pull it back"
+  "${g[@]}" branch -q -D "$branch" &>/dev/null || true
+  ok "Merged into $base"
+}
+
+# Finishes a vendor update for every staged vendor pointer. It writes the new
+# versions into README.md and index.html, then publishes the update as a
+# merged pull request. When that needs a person (new skills to catalog, a
+# dangling link, unrelated local changes) or --no-pr was passed, it prints a
+# prompt for a coding agent instead and sets VENDOR_PENDING. It reads the index
+# rather than this run, so a later run picks up what an earlier one left.
 vendor_next_steps() {
   local entry staged
   staged=$(git -C "$SCRIPT_DIR" diff --cached --name-only -- vendor)
 
   local -a pending=()
-  local versions="" dangling="" last_label=""
+  local versions="" dangling="" label=""
   for entry in "${VENDOR_SKILLS[@]}"; do
     local vendor_name repo skills_subdir skills_filter
     IFS=':' read -r vendor_name repo skills_subdir skills_filter <<< "$entry"
     grep -qxF -- "vendor/$vendor_name" <<< "$staged" || continue
     pending+=("$vendor_name")
-
-    local version wanted
-    version=$(vendor_version "$vendor_name" "$skills_subdir")
-    last_label="v$version"
-    [[ -n "$version" ]] || last_label=$(git -C "$SCRIPT_DIR/vendor/$vendor_name" rev-parse --short HEAD)
-    wanted="$(version_label "$version") ($(git -C "$SCRIPT_DIR/vendor/$vendor_name" log -1 --date=short --format=%cd))"
-    if [[ "$(readme_vendor_version "$repo")" != "$wanted" ]]; then
-      versions+="   - $vendor_name: $wanted"$'\n'
-    fi
+    label=$(vendor_label "$vendor_name" "$skills_subdir")
+    versions+="- $vendor_name: $label"$'\n'
+    sync_vendor_docs "$vendor_name" "$repo" "$skills_subdir" "$label"
     dangling+=$(dangling_vendor_links "$vendor_name" "$SCRIPT_DIR/skills")$'\n'
   done
 
   [[ ${#pending[@]} -gt 0 ]] || return 0
-  VENDOR_PENDING=true
+  git -C "$SCRIPT_DIR" add -- README.md index.html
 
   local message joined
   printf -v joined '%s, ' "${pending[@]}"
   message="update vendor skills: ${joined%, }"
-  [[ ${#pending[@]} -ne 1 ]] || message="update ${pending[0]} to $last_label"
+  if [[ ${#pending[@]} -eq 1 ]]; then
+    label="${label%% *}"
+    [[ "$label" != main ]] || label=$(git -C "$SCRIPT_DIR/vendor/${pending[0]}" rev-parse --short HEAD)
+    message="update ${pending[0]} to $label"
+  fi
   dangling=$(join_lines "$dangling")
 
-  local step=1 prompt
-  prompt="Finish the vendor skills update in this repo. The new vendor pointers are already staged. Follow \"Updating vendor skills\" in AGENTS.md, and do not edit anything under vendor/."$'\n\n'
-  if [[ -n "$versions" ]]; then
-    prompt+="$step. In the README.md \"Vendor skills\" table, set these versions:"$'\n'"$versions"
-    prompt+="   Also update any version mentioned in those vendors' catalog rows, and the \"upstream also ships\" lists of pinned vendors."$'\n'
-    step=$((step + 1))
+  # Anything a person has to look at first keeps the update local.
+  local base branch why=""
+  base=$(default_branch)
+  branch=$(git -C "$SCRIPT_DIR" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "a detached HEAD")
+  if [[ "$NO_PR" = true ]]; then
+    why="--no-pr was passed"
+  elif [[ -n "$dangling" ]]; then
+    why="a linked skill was removed or renamed upstream"
+  elif ! check_skills > /dev/null; then
+    why="the catalogs are out of sync"
+  elif [[ "$branch" != "$base" ]]; then
+    why="this clone is on $branch, not $base"
+  elif git -C "$SCRIPT_DIR" status --porcelain --untracked-files=no -- . ':!vendor' ':!README.md' ':!index.html' | grep -q .; then
+    why="there are other uncommitted changes in this clone"
+  elif git -C "$SCRIPT_DIR" status --porcelain -- skills | grep -q '^??'; then
+    why="skills/ has entries that are not committed yet"
   fi
+
+  if [[ -z "$why" ]]; then
+    echo ""
+    if publish_vendor_update "$message" "Vendor packs moved to their latest upstream by \`install.sh\`:"$'\n\n'"$versions" "$base"; then
+      return 0
+    fi
+    VENDOR_PENDING=true
+    return 0
+  fi
+  VENDOR_PENDING=true
+
+  local step=1 prompt
+  prompt="Finish the vendor skills update in this repo. The new vendor pointers and the versions in README.md and index.html are already staged. Follow \"Updating vendor skills\" in AGENTS.md, and do not edit anything under vendor/."$'\n\n'
   if [[ -n "$dangling" ]]; then
     prompt+="$step. These symlinks in skills/ are dangling because upstream removed or renamed the skill: $dangling. Re-point or delete each one, then update VENDOR_SKILLS in install.sh and both catalogs to match."$'\n'
     step=$((step + 1))
@@ -871,6 +1068,7 @@ vendor_next_steps() {
     how="copied to your clipboard, paste it into your coding agent"
   fi
   echo ""
+  echo "  ${C_YELLOW}!${C_RESET} Not published as a pull request: $why."
   echo "  ${C_BOLD}Next${C_RESET} ${C_DIM}· $how${C_RESET}"
   echo "  ${C_DIM}$rule${C_RESET}"
   printf '%s\n' "$prompt" | fold -s -w $(( TERM_COLS > 44 ? TERM_COLS - 4 : 76 )) | sed 's/^/  /;s/ *$//'
@@ -1363,6 +1561,7 @@ main() {
   while [[ $# -gt 0 ]]; do
     case "$1" in
       update) UPDATE=true; shift ;;
+      --no-pr) NO_PR=true; shift ;;
       --all) INSTALL_ALL=true; shift ;;
       --skill) SINGLE_SKILL="$2"; shift 2 ;;
       --target) TARGET_DIR="$2"; shift 2 ;;

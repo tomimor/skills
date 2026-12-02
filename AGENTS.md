@@ -29,8 +29,8 @@ Re-create the per-skill symlinks if anything drifts:
 `./install.sh --self` does that wiring for both editors and also writes a `skills` launcher into `~/.local/bin` (or
 `~/bin`), so the script runs from any folder. The everyday command is then `skills update`: it runs
 `git pull --ff-only`, restarts itself if the pull brought new commits, updates every vendor to its latest upstream
-(the same as `--update-vendor`, so it can leave staged pointers and the follow-up steps below), and re-links
-everything. If the pull fails it still re-links, skips the vendor update, and exits non-zero.
+and publishes that as a merged pull request (the same as `--update-vendor`, see below), and re-links everything. If
+the pull fails it still re-links, skips the vendor update, and exits non-zero.
 
 ## Adding a new own skill
 
@@ -135,8 +135,11 @@ done
 
 The `VENDOR_SKILLS` entry takes an optional 4th field listing which skills to link. Without it, `install.sh` links
 **every** directory under the vendor's skills path, so when upstream adds skills they silently appear in `skills/`
-(and then fail `--check` because they are not in the catalogs). Pin the subset explicitly whenever you do not want
-all of them, e.g. `"emil:emilkowalski/skill:skills:review-animations,emil-design-eng"`.
+(and then fail `--check` because they are not in the catalogs). **Every vendor is pinned**, including the ones
+whose skills are all linked, e.g. `"emil:emilkowalski/skill:skills:review-animations,emil-design-eng"`. That keeps a
+vendor update mechanical, which is what lets the script publish it without a person. Keep it that way: a new vendor
+entry always gets the 4th field, and linking one more upstream skill means adding its name there plus its catalog
+row and card.
 
 When the vendor repo *is* one skill (its `SKILL.md` sits at the repo root), use `.` as the skills path. It is
 linked under the vendor name, e.g. `"anatomy:wheresryan22/anatomy:."` → `skills/anatomy -> ../vendor/anatomy`.
@@ -161,18 +164,28 @@ which checks each submodule out at the pointer in the index, so an unstaged bump
 says so when it happens). A vendor that fails to update is reported with git's error and the rest still run; the
 exit code is non-zero if any failed.
 
-The report shows, per vendor, the old → new version and the number of new commits. Under a vendor it notes skills
-that were newly linked (they are not in the catalogs yet), new upstream skills that were not linked because the
-vendor is pinned, and dangling symlinks. It ends with a prompt for a coding agent that covers the remaining steps
-(printed, and copied to the clipboard on a terminal). If you are the agent handed that prompt, these are the steps:
+The report shows, per vendor, the old → new version and the number of new commits. Under a vendor it notes new
+upstream skills that were not linked (every vendor is pinned, so they are opt-in), newly linked skills, and dangling
+symlinks.
 
-1. Fix what the report flags. A newly linked skill needs a README row and an `index.html` card (or pin the vendor in
-   `VENDOR_SKILLS` to drop it). A dangling symlink means upstream renamed or split a skill: re-point or delete the
-   symlink and update the `VENDOR_SKILLS` filter, the README row, and the `index.html` card to the new name.
-2. Refresh the "Vendor skills" table in `README.md` with the versions the report prints (from the vendor's
-   `plugin.json` or `SKILL.md` frontmatter, or `main (<date>)` when there is none) and any version mentioned in that
-   vendor's catalog rows.
-3. Run `./install.sh --check`, then commit. The pointers are already staged:
+The script then finishes the update itself. It writes each vendor's version into the `README.md` vendor table
+(`v<version> (<date>)` from the vendor's `plugin.json` or `SKILL.md` frontmatter, else `<last tag>+ main (<date>)`,
+else `main (<date>)`), regenerates the "also ships" list of a row that has one, replaces the version quoted next to
+the vendor's repo link in `README.md` and `index.html`, and stages all of it. Then it commits on a
+`vendor-update-<hash>` branch, pushes, opens a pull request with `gh`, waits for CI, squash-merges, and pulls. The
+branch name is derived from the content, so the same update is never pushed twice.
+
+It does not publish, and prints a prompt for a coding agent instead, when any of these holds: `--no-pr` was passed, a
+vendor symlink is dangling, `--check` fails, the clone is not on the default branch, or there are tracked changes
+outside `vendor/`, `README.md` and `index.html`. Without `gh` it pushes the branch and prints the compare link. If CI
+fails, the pull request is left open and the clone is back on the default branch.
+
+If you are the agent handed that prompt, the versions are already written and staged. What is left:
+
+1. Fix what the report flags. A newly linked skill needs a README row and an `index.html` card (or drop it from the
+   vendor's pin in `VENDOR_SKILLS`). A dangling symlink means upstream renamed or split a skill: re-point or delete
+   the symlink and update the `VENDOR_SKILLS` filter, the README row, and the `index.html` card to the new name.
+2. Run `./install.sh --check`, then commit. The pointers are already staged:
 
 ```bash
 git add skills README.md index.html install.sh
