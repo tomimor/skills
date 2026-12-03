@@ -2,7 +2,7 @@
 
 # 🧠 skills
 
-[![Skills](https://img.shields.io/badge/skills-68-1f6feb?style=flat-square)](#skills)
+[![Skills](https://img.shields.io/badge/skills-69-1f6feb?style=flat-square)](#skills)
 [![Install](https://img.shields.io/badge/install-one%20command-22c55e?style=flat-square)](#install)
 
 </div>
@@ -120,6 +120,7 @@ Skills that run in iterations with explicit terminal states, designed to drive a
 | 🟦 [create-skill](skills/create-skill/SKILL.md) | Author or audit agent skills: gather requirements, write `SKILL.md`, structure supporting files, verify quality. |
 | 🟦 [improve-prompt](skills/improve-prompt/SKILL.md) | Critique and rewrite a prompt using best practices, returning a short critique plus a drop-in rewrite. |
 | 🟦 [meta-ads-bulk-creator](skills/meta-ads-bulk-creator/SKILL.md) | Build Meta Ads Manager bulk-import files from a YAML brief, validated against Meta's enums and limits. |
+| 🟦 [match-cut](skills/match-cut/SKILL.md) | Make a match cut video: a fast run of different photos where one shape (a circle by default) stays locked in place. Its script searches ten public domain libraries (Wikimedia Commons, Europeana, Internet Archive, Library of Congress, Smithsonian, Rijksmuseum, The Met, NYPL, NASA, National Gallery of Art), keeps only public domain or CC0 items, detects the shape, draws scored contact sheets, aligns the picks, and renders an MP4 with a credits file and an averaged frame that proves the alignment. Needs Python with OpenCV (`uv run` installs it) and `ffmpeg`. Workflow from a [Simplifying AI thread](https://x.com/simplifyinAI/status/2127604374159630714). |
 | 🟧 [improve](skills/improve/SKILL.md) | An advisor, never an implementer: audit a codebase, rank findings by leverage, and write executable plans for a cheaper model to run. v1.0.0, from [shadcn/improve](https://github.com/shadcn/improve). |
 | 🟧 [remotion-best-practices](skills/remotion-best-practices/SKILL.md) | Router for all [Remotion](https://github.com/remotion-dev/skills) skills (programmatic video creation in React): create, markup, maps, captions, render, studio, SaaS, interactivity, docs, upgrade, multimedia. Upstream split the old `remotion` skill into this router plus per-topic skills; only the router is linked here since it bundles the rest. |
 | 🟧 [snapcn](skills/snapcn/SKILL.md) | Build Remotion videos from [snapcn](https://snapcn.dev): 100+ shadcn-registry components (text reveals, captions, device mockups, AI-chat sequences, logo stings, full scenes) installed as code you own. Catalog, props, durations, and motion rules. Needs a Remotion project with `components.json`. From [snapcndev/snapcn](https://github.com/snapcndev/snapcn). |

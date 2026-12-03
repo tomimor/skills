@@ -40,6 +40,7 @@ SKILLS=(
   "seo-geo-audit:Technical SEO/GEO audit + fixes (crawlability, sitemaps, robots + AI crawlers, canonicals, structured data, rendering) with a scripted live-site auditor"
   "writing-google-style:Write and review developer docs in Google style, with a fence-aware violation scanner"
   "footer-design:Pick a footer from footer.design (bundled layout index of ~780 footers, contact sheet), then rebuild it in your stack"
+  "match-cut:Match cut video from public domain images (10 libraries): search, align one shape, render MP4 + credits"
 )
 
 VENDOR_SKILLS=(
