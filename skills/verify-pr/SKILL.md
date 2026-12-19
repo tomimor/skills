@@ -218,9 +218,8 @@ Numbered list of concrete next steps, ordered by priority.
 
 ## Anti-Patterns
 
-- Do NOT duplicate the miguel-review checks -- delegate, don't reimplement.
-- Do NOT suggest tests for trivial changes (import reordering, type-only changes, formatting).
-- Do NOT fabricate source-of-truth paths -- if you can't find the upstream source, say "Unverified."
-- Do NOT apply fixes without developer approval. Running tests is observation, not a fix -- always run them.
-- Do NOT skip Phase 2b or Phase 3. Run targeted tests when specific files are available; fall back to the full suite.
-- Do NOT treat flaky tests (pass on retry) as failures -- note them as flaky in the report.
+- Don't reimplement the miguel-review checks. Delegate to it.
+- Don't suggest tests for trivial changes (import reordering, type-only changes, formatting).
+- Don't fabricate source-of-truth paths. If you can't find the upstream source, say "Unverified."
+- Don't skip Phase 2b or Phase 3. Running tests is observation, not a fix, so it needs no approval.
+- Don't treat flaky tests (pass on retry) as failures. Note them as flaky in the report.

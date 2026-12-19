@@ -20,9 +20,9 @@ fixed template below.
    user did not provide one, ask for it before doing anything else.
 2. **Fetch before drafting.** Always pull the page via `WebFetch` first. Never
    draft from prior knowledge of the proposal -- proposals get amended.
-3. **Clarification gate.** If voting stance, risk level, or rationale are not
-   derivable from the page, STOP and ask the user via `AskUserQuestion`. Never
-   guess a stance.
+3. **Ask when the page does not say.** If voting stance, risk level, or
+   rationale are not derivable from the page, ask the user via
+   `AskUserQuestion`. A guessed stance gets read as the team's position.
 4. **Confirmation gate.** Show the full draft to the user and wait for explicit
    approval before posting, copying, or sending anywhere.
 5. **Template is fixed.** Do not invent sections. Do not reorder. Do not drop
@@ -182,24 +182,14 @@ full message as plain chat text (still no code block).
 
 ## Anti-patterns
 
-- Do NOT draft without fetching the page.
-- Do NOT guess the voting stance from the proposer's tone.
-- Do NOT fabricate a CON to look balanced -- name a real one or note that the
+The rules above cover fetching, the fixed template, Slack syntax, and approval.
+Beyond those:
+
+- Don't infer the voting stance from the proposer's tone. The stance comes
+  from the page or from the user.
+- Don't fabricate a CON to look balanced. Name a real one, or note that the
   PRO clearly dominates.
-- Do NOT add sections the template doesn't have (Timeline, Next Steps,
-  Appendix, etc.). Out-of-template content belongs in a reply, not the lead
-  message.
-- Do NOT exceed 3 bullets in any section.
-- Do NOT use GitHub/CommonMark syntax (`**bold**`, `[label](url)`, `#` headers,
-  `---` rules) -- Slack renders them as literal characters.
-- Do NOT include the raw URL inline when a `<url|label>` works.
-- Do NOT post or send the message before the user explicitly approves the draft.
-- Do NOT write the message to a file. The deliverable is a plain chat reply
-  ready to copy-paste into Slack.
-- Do NOT wrap the message in a fenced code block, triple backticks, or any
-  indentation that would render as code. Emit it as plain chat text.
-- Do NOT wrap the message in prose ("Here is your governance message:" /
-  "Let me know if you'd like changes"). The bare message is the whole reply.
+- Don't paste a raw URL inline when a `<url|label>` works.
 
 ## Slack mrkdwn cheatsheet
 

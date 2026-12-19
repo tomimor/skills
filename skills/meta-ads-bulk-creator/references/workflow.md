@@ -4,7 +4,7 @@
 
 1. Go to [adsmanager.facebook.com](https://adsmanager.facebook.com).
 2. Top right: **Import & Export → Import Ads** (legacy: Options → Import ads).
-3. Choose **Upload File**, select `output/output.txt` (UTF-16 LE, tab-separated). Do NOT upload `output.xlsx`: Meta's parser expects the `.txt` form.
+3. Choose **Upload File**, select `output/output.txt` (UTF-16 LE, tab-separated). Don't upload `output.xlsx`: Meta's parser expects the `.txt` form.
 4. Meta prompts for image/video files. Drag the contents of your `--images` folder (loose files or zipped, both work). Filenames must match the `Image File Name` column exactly (case-sensitive).
 5. Wait for Meta's validation summary. Warnings are advisory; errors block.
 6. Drafts appear in Ads Manager. Review settings, previews, audiences.

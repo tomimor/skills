@@ -11,12 +11,12 @@ description:
 Analyze PR review comments for the current branch, summarize feedback, and help the developer plan fixes or apply
 suggestions if necessary.
 
-## Critical Rules
+## Rules
 
-1. **Clarification gate:** If any reviewer comment is ambiguous or you are unsure what they mean, STOP and use the **Ask
-   User Questions** tool to clarify before proposing a resolution. Never guess.
-2. **Confirmation gate:** NEVER apply code changes without explicit user approval. Always present the full plan first
-   and wait for "go ahead."
+1. **Ask when a comment is ambiguous.** If you are unsure what a reviewer means, ask the user before proposing a
+   resolution (with the question tool, when the agent has one). A fix for the wrong reading costs a review round.
+2. **Present the full plan and wait for a go-ahead before changing code.** The developer decides which feedback to
+   accept and how.
 3. **Minimal diff mindset:** When proposing code changes, change only what's necessary to address the feedback. Don't
    refactor adjacent code or "improve" unrelated things.
 
@@ -108,8 +108,7 @@ Repeat until the developer is satisfied or decides to continue on their own.
 
 ## Anti-Patterns
 
-- NEVER reply or resolve comments automatically.
-- Do NOT propose changes without explaining why or understanding the user's comment intent.
-- Do NOT group unrelated comments together
-- Do NOT apply code changes without developer approval
-- Do NOT refactor code beyond what the feedback requires
+- Replying to or resolving review comments yourself. They post under the developer's name, so they stay the
+  developer's call.
+- Proposing a change without saying why, or before understanding what the reviewer meant.
+- Grouping unrelated comments together. Each gets its own entry so none is lost.

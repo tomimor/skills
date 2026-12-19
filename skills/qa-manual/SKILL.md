@@ -1,7 +1,7 @@
 ---
 name: qa-manual
 description: >-
-  Drives a local web app through Chrome MCP across the happy path plus 2-3
+  Drives a local web app through a real browser across the happy path plus 2-3
   edge cases, capturing screenshots, console errors, and network failures
   to produce QA evidence. Use when manually QA'ing a web feature, testing a
   flow in the browser, exercising a change before claiming it works, or
@@ -10,8 +10,10 @@ description: >-
 
 # QA Manual (web)
 
-Structured manual QA of a web feature, driven through Chrome MCP. The output
-is evidence: `verification-before-completion` is the gate that consumes it.
+Structured manual QA of a web feature, driven through whichever browser tool
+the agent has: Chrome MCP or Claude in Chrome on a local machine, Playwright in
+a cloud session or CI. The output is evidence:
+`verification-before-completion` is the gate that consumes it.
 
 ## When to use
 
@@ -45,23 +47,18 @@ Trigger phrases that should activate this skill:
 
 For each case (happy path + edges):
 
-1. **Navigate.** Open the page where the feature lives via Chrome MCP's
-   `navigate` tool.
+1. **Navigate.** Open the page where the feature lives.
 2. **Reset state if needed.** Clear localStorage, cookies, IndexedDB if the
    test needs a clean slate. A test that only passes with stale state isn't a
    real test.
-3. **Exercise the flow.** Click, type, submit: mimic a real user. Use
-   Chrome MCP's interaction tools (`form_input` for form fields, plus
-   whatever click/navigation tools the connected Chrome MCP exposes: check
-   the available tool list if unsure).
+3. **Exercise the flow.** Click, type, submit: mimic a real user, through
+   the browser tool's own interaction calls (check its tool list if unsure).
 4. **Capture three signals each step:**
-   - **Visual:** capture a screenshot of the result using Chrome MCP's
-     screenshot tool (or `javascript_tool` to capture if no direct tool is
-     available).
-   - **Console:** check `read_console_messages` for `error` / `warn` logs
-     that weren't there before.
-   - **Network:** check `read_network_requests` for failed responses
-     (4xx/5xx) or unexpected calls.
+   - **Visual:** a screenshot of the result.
+   - **Console:** `error` / `warn` logs that weren't there before (Chrome
+     MCP: `read_console_messages`; Playwright: a `console` listener).
+   - **Network:** failed responses (4xx/5xx) or unexpected calls (Chrome
+     MCP: `read_network_requests`; Playwright: a `response` listener).
 5. **Compare to expected.** Did the right thing happen? If not, stop and
    diagnose. Don't keep clicking past a broken state.
 
@@ -77,7 +74,7 @@ A report with:
 
 Example:
 
-> **Setup:** `localhost:3000`, branch `feat/oauth-callback`, Chrome MCP.
+> **Setup:** `localhost:3000`, branch `feat/oauth-callback`, Playwright (Chromium).
 >
 > **Cases:**
 >

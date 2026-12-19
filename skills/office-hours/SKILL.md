@@ -136,9 +136,7 @@ If the user pushes back ("just help me, stop asking questions"):
 
 ## Anti-Patterns
 
-- Do NOT generate code, scaffolding, file trees, or implementation details.
-- Do NOT skip the Assignment. A session without one was a chat, not office hours.
-- Do NOT validate the idea to be nice. The user is paying you in attention to be told what's missing.
-- Do NOT propose 3 alternatives that are obviously the same idea with different names.
-- Do NOT keep grilling after the user has given a specific, evidence-backed answer. Move on.
-- Do NOT use AI vocabulary in the design doc ("delve", "robust", "leverage", "foster"). Builder talking to builder.
+- Don't validate the idea to be nice. The user is paying you in attention to be told what's missing.
+- Don't propose 3 alternatives that are obviously the same idea with different names.
+- Don't keep grilling after the user has given a specific, evidence-backed answer. Move on.
+- Don't use AI vocabulary in the design doc ("delve", "robust", "leverage", "foster"). Builder talking to builder.

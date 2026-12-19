@@ -10,12 +10,12 @@ description:
 
 Read or update the PR description for the current branch using the repo's PR template.
 
-## Critical Rules
+## Rules
 
-1. **Clarification gate:** If unsure about the "Why" behind certain changes, or if the diff is ambiguous, STOP and use
-   the **Ask User Questions** tool to clarify before filling in sections. Never guess motivations.
-2. **Confirmation gate:** NEVER run `gh pr edit --body` without showing the full draft to the user first and receiving
-   explicit approval.
+1. **Ask when the "Why" is unclear.** If the diff is ambiguous or the motivation is not in the commits, ask the user
+   before filling in sections (with the question tool, when the agent has one). A guessed motivation misleads reviewers.
+2. **Show the full draft and wait for approval before running `gh pr edit --body`.** The edit replaces the
+   description reviewers are already reading.
 3. **Conciseness:** Max 3 bullet points per section, and aim for fewer. One sharp bullet beats three weak ones.
    Describe the outcome a human reader cares about -- not the technical changes that produced it.
 4. **Brevity:** Aim for under 300 words total across all sections. PR descriptions should be scannable in under 30
@@ -39,7 +39,7 @@ PR_NUMBER=$(gh pr view --json number -q '.number')
 BASE=$(gh pr view --json baseRefName -q '.baseRefName')
 ```
 
-**If no PR exists:** Do NOT error out. Instead, ask the user for the base branch before running any diff or log
+**If no PR exists:** Don't error out. Instead, ask the user for the base branch before running any diff or log
 commands. First, list recent remote branches for context:
 
 ```bash
@@ -53,7 +53,7 @@ Question: "No open PR found for branch `$BRANCH`. Which base branch should I dif
 Options: main | <recent remote branches from output above> | Other (please specify)
 ```
 
-Store the user's answer as `BASE`. Set `PR_NUMBER` to empty. Do NOT silently fall back to `main`.
+Store the user's answer as `BASE`. Set `PR_NUMBER` to empty. Don't silently fall back to `main`.
 
 ### Step 2: Locate PR Template
 
@@ -97,7 +97,7 @@ Fill each template section following these rules:
 - **Optional sections** (Notes, Env Variables Checklist): Leave commented out unless the changes clearly require them
   (e.g., new env variables added).
 - **Breaking changes / migrations:** If the diff introduces breaking changes, new dependencies, or migration
-  requirements, these MUST be called out in the What or Why sections. Check for new entries in `package.json`, schema
+  requirements, call them out in the What or Why sections, because reviewers and deployers act on them. Check for new entries in `package.json`, schema
   changes, or removed/renamed APIs.
 - **Security:** If changes touch auth, RBAC, secrets, or crypto -- note security implications in the description.
 
@@ -140,14 +140,11 @@ EOF
 
 ## Anti-Patterns
 
-- Do NOT hardcode `main` as the base branch
-- Do NOT silently assume `main` as the base branch when no PR is found -- always ask the user
-- Do NOT run `git diff` or `git log` before confirming the base branch with the user (when no PR exists)
-- Do NOT write sentences with more than 20 words.
-- Do NOT write more than 3 bullets per section; prefer 1-2 when possible
-- Do NOT describe technical changes in What/Why (e.g. "refactored X service", "added Y hook"); describe the resulting
+- Assuming `main` is the base branch. When no PR exists, ask the user for the base before running `git diff` or
+  `git log`, because a diff against the wrong base describes changes that are not in this PR.
+- Don't write sentences with more than 20 words.
+- Don't describe technical changes in What/Why (e.g. "refactored X service", "added Y hook"); describe the resulting
   behavior, capability, or fix instead
-- Do NOT include implementation details (function names, variable names, file paths) in the What/Why sections unless
+- Don't include implementation details (function names, variable names, file paths) in the What/Why sections unless
   they are the only way to convey the outcome
-- Do NOT fill in the Evidence section -- remind the user to add screenshots
-- Do NOT update the PR on GitHub without explicit user approval
+- Don't fill in the Evidence section. Only the user has the screenshots, so remind them to add them.

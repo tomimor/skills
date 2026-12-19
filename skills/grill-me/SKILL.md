@@ -13,10 +13,11 @@ down each branch of the design tree, resolving dependencies between decisions on
 ## Core Rules
 
 1. **One question at a time.** Never batch. Wait for each answer before moving on.
-2. **Always use the AskQuestion tool.** Never list options inline in chat. Every grill question goes through
-   `AskQuestion` with at least two concrete options.
-3. **Always recommend an answer.** For every question, include your recommended option and label it clearly (see
-   format below).
+2. **Ask through the agent's question tool** (`AskUserQuestion` in Claude Code, `AskQuestion` in Cursor), with at
+   least two concrete options. Clickable options are faster to answer than a typed reply, which keeps a long grill
+   moving. If the agent has no such tool, ask in chat with lettered options.
+3. **Recommend an answer every time.** Include your recommended option and label it clearly (see format below). A
+   question with no recommendation hands the thinking back to the user.
 4. **Explore the codebase before asking.** If a question can be answered by reading files, running `git`, or searching
    the repo, do that first instead of asking the user.
 5. **Resolve dependencies in order.** Don't ask about leaf decisions before their parents are settled.
@@ -27,7 +28,7 @@ down each branch of the design tree, resolving dependencies between decisions on
 
 Restate the plan or design as a **"How Might We"** problem statement, in 1-3 sentences, so both of you are working from
 the same baseline. The HMW framing forces clarity on what's actually being solved -- not just what's being built. If the
-plan is unclear or missing, ask one `AskQuestion` to pin down the goal before grilling further.
+plan is unclear or missing, ask one question to pin down the goal before grilling further.
 
 Example: instead of "we'll add a rate limiter," restate as "How might we keep abusive traffic from degrading API latency
 for paying users?" -- now the grill has a target.
@@ -48,7 +49,7 @@ For each unresolved node, in dependency order:
 
 1. **Try to resolve it from the codebase first.** If there's a precedent, an existing pattern, or a config that already
    answers the question, read it and state the answer instead of asking.
-2. **Otherwise, ask via `AskQuestion`.** Use this format:
+2. **Otherwise, ask with the question tool.** Use this format:
 
    - `prompt`: the question itself, followed by a 1-2 sentence rationale and your recommendation. Mark the recommended
      option with `(recommended)` in the option label.
@@ -79,11 +80,11 @@ When done, produce a short summary:
 
 ## Question Format
 
-Every `AskQuestion` call must look roughly like this:
+Every question looks roughly like this (field names vary by agent):
 
 - **prompt**: one clear question, then `Recommended: <option>. Why: <one sentence>`.
 - **options**: each option is a short phrase. The recommended one ends with `(recommended)`.
-- **allow_multiple**: `false` unless the decision is genuinely multi-select (e.g. picking which validations to run).
+- **multi-select**: off unless the decision is genuinely multi-select (e.g. picking which validations to run).
 
 Example shape (do not copy verbatim, adapt to the actual question):
 
@@ -93,11 +94,6 @@ Example shape (do not copy verbatim, adapt to the actual question):
 
 ## Anti-Patterns
 
-- Do NOT ask multiple questions in one message or one `AskQuestion` call when they aren't independent.
-- Do NOT list options as a markdown bullet list in chat -- use the tool.
-- Do NOT ask questions whose answers are already in the codebase.
-- Do NOT skip the recommendation. "I don't know, what do you think?" is not a grill.
-- Do NOT keep grilling once the tree is resolved. Wrap up.
-- Do NOT make it adversarial. Direct and probing, not hostile.
-- Do NOT yes-machine a weak premise. If the underlying goal is shaky, say so with specificity and propose a sharper
+- Don't make it adversarial. Direct and probing, not hostile.
+- Don't yes-machine a weak premise. If the underlying goal is shaky, say so with specificity and propose a sharper
   framing -- don't grill the leaves of a bad tree.

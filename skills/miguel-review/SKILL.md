@@ -2,8 +2,9 @@
 name: miguel-review
 description:
   Opinionated code review that prioritizes minimal diffs, deletions over additions, and zero tolerance for dead code or
-  premature abstractions. Reviews the current branch diff against a base branch. Use when the user mentions miguel
-  review, PR review, diff review, code review, or audit.
+  premature abstractions. Reviews the current branch diff against a base branch. Use when the user asks for a miguel
+  review, or wants their own branch's diff checked for simplicity (scope creep, dead code, over-engineering) before
+  opening a PR. For comments on a teammate's PR, use review-pr.
 ---
 
 # Miguel Review
@@ -14,7 +15,7 @@ Review the current branch's diff with a bias toward simplicity, small diffs, and
 
 1. **No changes = no review.** If `git diff` is empty, inform the user and stop.
 2. **Read before judging.** For non-trivial changes, read surrounding context before flagging issues.
-3. **Opinionated, not hostile.** Be direct about problems. Never make it personal.
+3. **Opinionated, not hostile.** Be direct about problems, and keep it about the code.
 
 ## Core Heuristics
 

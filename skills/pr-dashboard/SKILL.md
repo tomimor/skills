@@ -1,9 +1,9 @@
 ---
 name: pr-dashboard
-description: Review open PRs authored by the user for a given repo, showing title, status, review state, open comments, CI checks, and recommended next steps. Use when the user mentions PR review, my PRs, open PRs, PR status, PR dashboard, or wants an overview of their pull requests.
+description: Status overview of the user's own open PRs in a repo, showing title, status, review state, open comments, CI checks, and recommended next steps. Use when the user mentions my PRs, open PRs, PR status, PR dashboard, or wants an overview of their pull requests. It does not review code (see review-pr for a teammate's PR, miguel-review for your own diff).
 ---
 
-# PR Review Dashboard
+# PR Dashboard
 
 Generate a status overview of the user's open PRs for a given repository.
 

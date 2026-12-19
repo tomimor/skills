@@ -16,8 +16,9 @@ result.
 
 ## Critical Rules
 
-1. **Text-only output.** Never run `gh pr comment`, `gh pr review`, or any
-   `gh api` write call. The user pastes comments themselves.
+1. **Text-only output.** Don't run `gh pr comment`, `gh pr review`, or any
+   `gh api` write call. The review goes out under the user's name, so they
+   paste the comments themselves.
 2. **Silence is valid.** If nothing clears the bar in
    [references/filter-rules.md](references/filter-rules.md), say "Nothing worth
    commenting on." Do not manufacture findings.
@@ -110,12 +111,8 @@ with a one-line reason each.
 
 ## Anti-Patterns
 
-- Do NOT post to GitHub. Text output only.
-- Do NOT reply to existing review threads -- this skill drafts new comments.
-- Do NOT manufacture findings to look thorough. An empty result is fine.
-- Do NOT flag anything a linter, formatter, or type checker catches.
-- Do NOT bundle multiple concerns into one comment.
-- Do NOT include a "what's good" section -- this skill produces postable
+- Don't reply to existing review threads. This skill drafts new comments.
+- Don't include a "what's good" section. This skill produces postable
   comments, not a review summary.
-- Do NOT run tests, builds, or any heavyweight verification. That's
+- Don't run tests, builds, or any heavyweight verification. That's
   `verify-pr`'s job.

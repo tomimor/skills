@@ -12,9 +12,19 @@ description: >-
 
 # Agent Guide Bootstrap
 
-Generate the full agent-guide system for a repo so AI coding assistants (Claude Code, Cursor, Copilot, Codex) get the right context at the right time.
+Generate the agent-guide system for a repo so AI coding assistants (Claude Code, Cursor, Copilot, Codex) get the context they cannot work out for themselves.
 
-**The system uses progressive disclosure**: a terse always-on `AGENTS.md` (~80 lines) + on-demand domain guides + canonical reference files. One source of truth: tool-specific files like `CLAUDE.md` are thin redirects.
+**The system uses progressive disclosure**: a short always-on `AGENTS.md` + on-demand domain guides + canonical reference files. One source of truth: tool-specific files like `CLAUDE.md` are thin redirects.
+
+## What belongs in a guide
+
+Current models read the code, so a guide earns its place only with what the code does not show:
+
+- The exact commands (check, test, lint), because agents guess these wrong.
+- Constraints that are invisible in the code: a legacy service still in use, a pattern that works but is being retired, a file that looks editable and is generated.
+- Conventions, each with its reason.
+
+Leave out the folder tree, the tech stack, and generic workflow advice ("plan first", "keep diffs small"). The model sees or already does those, and descriptions of code go stale.
 
 ## Additional triggers
 
@@ -23,12 +33,14 @@ Beyond the description's "Use when…" phrases, also invoke when:
 - User joined a new repo and wants AI agents productive.
 - User notices an agent making the same mistake twice and wants to encode the rule.
 
-## Critical rules
+## Rules
 
-1. **Never embed code examples that will go stale.** Point to canonical reference files (`Canonical example: src/routes/users-routes.ts`). The codebase is always up to date. Embedded examples are not.
-2. **Lead domain guides with "Do Not" lists.** Agents discover positive patterns from existing code. They cannot discover which valid-looking patterns are prohibited.
-3. **AGENTS.md ≤ 80 lines.** It loads on every turn. Anything domain-specific moves to `.agents/{domain}.md`.
-4. **Exact commands, not descriptions.** `pnpm biome check --write path/to/file.ts`, not "run the linter".
+1. **Point to canonical reference files instead of embedding code.** Write `Canonical example: src/routes/users-routes.ts`. The codebase is always up to date, and an embedded example is not.
+2. **Write every rule as a plain sentence with its reason.** "Use the auth helper in API routes, because it refreshes expired tokens." Capitals and bare prohibitions ("NEVER", "Do NOT") make current models apply a rule everywhere, including where it was never meant.
+3. **Lead domain guides with what is easy to get wrong here.** Agents discover the right patterns from existing code. They cannot discover which valid-looking patterns this codebase has rejected, so that list is the most valuable part of a guide.
+4. **Move rules that cannot be broken out of the prose.** A guide is a request. For each such rule, propose the enforcement that fits: a permission deny rule, a hook, a lint rule, or a CI check. Keep one plain sentence in the guide so the agent knows why it was stopped. Anything a formatter or linter can check goes there and not in the guide at all.
+5. **Keep `AGENTS.md` as short as it can be** (aim for under 60 lines). It loads on every turn. Anything domain-specific moves to `.agents/{domain}.md`.
+6. **Exact commands, not descriptions.** `pnpm biome check --write path/to/file.ts`, not "run the linter".
 
 ## Workflow
 
@@ -40,46 +52,44 @@ Read these:
 - Build/CI configs: `Makefile`, `.github/workflows/`, `Dockerfile`, `docker-compose.yml`
 - Existing docs: `README.md`, `CONTRIBUTING.md`, `docs/`
 - Recent commit history (commit message format)
-- Any existing `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md` (do not duplicate, merge)
+- Any existing `AGENTS.md`, `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `.claude/settings.json` (merge with these instead of duplicating them)
 
 ### 2. Identify
 
-- **Tech stack**: languages, frameworks, package manager, linter, formatter, test runner, ORM, CI.
-- **Architecture per app/package**: routes/controllers/services/models, or components/views/state, etc.
-- **Domains**: each top-level area that an agent would touch separately (frontend, backend, infra, db, mobile).
-- **Exact commands**: read `package.json` scripts, Makefiles, CI configs, READMEs. Capture lint, typecheck, test, dev, full-check.
-- **Conventions**: commit format (look at commit history), `.env.example` keys, conditional commands (e.g. "if Prisma schema changed: `pnpm db:generate`").
-- **Prohibited patterns**: multiple ways to do the same thing → pick canonical, prohibit rest. Singletons that get duplicated. Legacy vs. preferred patterns.
-- **Canonical reference files**: best-written example per pattern (routes, components, data fetching, tests).
+- **Exact commands**: read `package.json` scripts, Makefiles, CI configs, READMEs. Capture lint, typecheck, test, dev, and the one command that runs every check. If no single check command exists, propose a `scripts/check.sh` that CI also runs.
+- **Domains**: each area an agent would touch separately (frontend, backend, infra, db, mobile).
+- **Conventions**: commit format (look at commit history), `.env.example` keys, conditional commands (e.g. "if the Prisma schema changed: `pnpm db:generate`").
+- **Easy-to-get-wrong patterns**: multiple ways to do the same thing (which is canonical?), singletons that get duplicated, legacy vs. preferred patterns.
+- **Canonical reference files**: the best-written example per pattern (routes, components, data fetching, tests).
+- **Hard rules**: anything that would be costly or impossible to undo if broken once (reading secrets, destructive git or database commands, publishing, deploying).
 
-### 3. Clarification gate
+### 3. Ask when it is ambiguous
 
-If anything is ambiguous (which pattern is canonical, what the commit format is, whether a domain needs its own guide), **STOP and ask the user** with `AskUserQuestion` before generating files. Guessing here cascades into bad rules.
+If you can't tell which pattern is canonical, what the commit format is, whether a domain needs its own guide, or why a rule exists, ask the user with `AskUserQuestion` before generating files. A guessed rule gets followed as if it were true.
 
 ### 4. Generate files
 
-Use the structure spec in [references/agent-guide-spec.md](references/agent-guide-spec.md) for exact section-by-section guidance. Generate:
+Use the structure spec in [references/agent-guide-spec.md](references/agent-guide-spec.md) for section-by-section guidance. Generate:
 
-- `AGENTS.md` (~80 lines): project header, repo map, commands, domain pointers, workflow checklist, conventions.
-- `.agents/<domain>.md` (one per major area): "Do Not" list first, then architecture diagram, then key patterns with canonical references.
+- `AGENTS.md`: one-line project statement, commands, domain pointers, conventions.
+- `.agents/<domain>.md` (one per real domain): the easy-to-get-wrong list first, then layer boundaries, then key patterns with canonical references.
 - `CLAUDE.md`: one-line redirect to `AGENTS.md`.
-- `.agents/design-decisions.md`: rationale for the progressive disclosure system + maintenance protocol.
+- `.agents/design-decisions.md`: why the guide system is shaped this way, and how to maintain it.
+
+Then list the hard rules from step 2 with a proposed enforcement for each (see the spec). Show the list to the user and add the enforcement only with their approval, since deny rules and hooks change what every session in the repo can do.
 
 ### 5. Verify before committing
 
-- `AGENTS.md` is ≤ 80 lines.
-- Every "Do Not" rule has a concrete "do this instead".
-- Every canonical reference path exists (`ls` it). Broken links destroy trust.
-- Every command is exact and runnable (no placeholders).
-- No embedded code examples that could go stale.
+- Every rule states its reason and what to do instead.
+- Every canonical reference path exists (`ls` it). A broken path teaches the agent to distrust the guide.
+- Every command is exact, and you ran it.
+- No folder tree, no tech-stack summary, no embedded code that could go stale.
+- No capitalized emphasis.
+- `AGENTS.md` is under about 60 lines.
 
-## Anti-patterns
+## Maintenance
 
-- **Do not** generate `AGENTS.md` over 100 lines. It costs tokens on every turn.
-- **Do not** duplicate content between `AGENTS.md` and tool-specific files. Tool files are redirects.
-- **Do not** write "prefer" or "consider" rules. Use "Do NOT" and "NEVER": agents follow prohibitions reliably; suggestions get ignored.
-- **Do not** invent reference paths. Verify they exist.
-- **Do not** add a domain guide for an area the repo doesn't actually have. One guide per real domain.
+A guide is tuned to the model that reads it. When a new model arrives, reread the guide and delete what it no longer needs: a rule added to stop an old model's mistake may now cause a different one. Before adding a rule for a mistake you just saw, check whether a test, lint rule, or hook would catch it every time.
 
 ## Reference
 

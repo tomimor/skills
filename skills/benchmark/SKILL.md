@@ -124,8 +124,6 @@ direction (up/down/flat), slope, and the date the trend started.
 
 ## Anti-Patterns
 
-- Do NOT benchmark `localhost` dev servers and present the result as Core Web Vitals.
-- Do NOT report a single-run number. Variance is real.
-- Do NOT include unrelated metrics in the same change ("we sped up images _and_ rewrote auth"). Split it.
-- Do NOT overwrite an old baseline silently. If `--baseline` is implicit, confirm with the user first.
-- Do NOT chase a sub-threshold warning if the user is in shipping mode. Note it and move on.
+- Don't overwrite an old baseline silently. If `--baseline` is implicit, confirm with the user first, because the old
+  numbers cannot be recovered.
+- Don't chase a sub-threshold warning if the user is in shipping mode. Note it and move on.

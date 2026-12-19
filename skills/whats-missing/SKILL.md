@@ -132,11 +132,5 @@ Plan: "add a 1-hour cache to `/users` to cut DB load."
 
 ## Anti-patterns
 
-- Do NOT return a numbered list of 5 risks. That's a status report, not a blindspot.
-- Do NOT use any banned phrase from rule 7.
-- Do NOT cite generic categories ("security", "performance", "edge cases") without naming the specific artifact.
-- Do NOT ask more than two clarifying questions before committing.
-- Do NOT validate the plan. The user did not ask if the plan is good. They asked what's missing.
-- Do NOT manufacture a blindspot when the situation is well-scoped. The calibrated no is a first-class outcome, not
-  a fallback for laziness -- it fires when the stretch test fires.
-- Do NOT include code unless the blindspot is literally a line of code -- words are cheaper.
+- Don't validate the plan. The user did not ask if the plan is good. They asked what's missing.
+- Don't include code unless the blindspot is literally a line of code -- words are cheaper.

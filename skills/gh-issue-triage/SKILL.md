@@ -117,10 +117,10 @@ Scanned N open issues in OWNER/REPO, M passed the rubric, top K shown.
 
 ## Anti-patterns
 
-- Do NOT invent acceptance criteria the issue does not state. If the issue is
+- Don't invent acceptance criteria the issue does not state. If the issue is
   light on detail, lower the Scope score; do not fabricate.
-- Do NOT pick issues with active reviewer debate, even if otherwise clear.
-- Do NOT pad the list to 3 when fewer issues qualify.
-- Do NOT include the full issue body in the kickoff prompt. Distill it.
-- Do NOT recommend issues assigned to someone or already linked to a PR; the
+- Don't pick issues with active reviewer debate, even if otherwise clear.
+- Don't pad the list to 3 when fewer issues qualify.
+- Don't include the full issue body in the kickoff prompt. Distill it.
+- Don't recommend issues assigned to someone or already linked to a PR; the
   search query should exclude them, but double-check before ranking.

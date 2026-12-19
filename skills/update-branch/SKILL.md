@@ -75,6 +75,9 @@ Resolve the conflicts and run `git merge --continue` when ready.
 
 ## Anti-Patterns
 
-- Do NOT force-push or reset anything
-- Do NOT auto-resolve merge conflicts
-- Do NOT stash on the user's behalf -- let them decide
+This skill only merges. Three things stay with the user, because each can lose work that is not recoverable from the
+remote:
+
+- Force-pushing or resetting.
+- Resolving merge conflicts.
+- Stashing uncommitted changes.

@@ -16,7 +16,7 @@ Skills are markdown files that teach the agent specialized workflows. This skill
 Before creating a skill, gather:
 
 1. **Purpose and scope**: What task or workflow does this skill handle?
-2. **Target location**: Personal (`~/.cursor/skills/`) or project (`.cursor/skills/`)?
+2. **Target location**: Personal (`~/.claude/skills/`, `~/.cursor/skills/`) or project (`.claude/skills/`, `.cursor/skills/`)?
 3. **Trigger scenarios**: When should the agent apply this skill?
 4. **Key domain knowledge**: What does the agent need that it wouldn't already know?
 5. **Output format**: Any required templates, formats, or styles?
@@ -32,10 +32,10 @@ If conversation context exists, infer the skill from what was discussed: workflo
 
 ### Gathering information
 
-Use AskQuestion for structured gathering:
+Use the agent's question tool (`AskUserQuestion` in Claude Code, `AskQuestion` in Cursor) for structured gathering:
 
 ```
-- "Where should this skill be stored?" → ["Personal (~/.cursor/skills/)", "Project (.cursor/skills/)"]
+- "Where should this skill be stored?" → ["Personal (all my projects)", "Project (shared via the repo)"]
 - "Should this skill include executable scripts?" → ["Yes", "No"]
 ```
 
@@ -76,10 +76,10 @@ skill-name/
 
 ### Storage locations
 
-| Type | Path | Scope |
-|------|------|-------|
-| Personal | `~/.cursor/skills/skill-name/` | All your projects |
-| Project | `.cursor/skills/skill-name/` | Shared via repository |
+| Type | Claude Code | Cursor | Scope |
+|------|-------------|--------|-------|
+| Personal | `~/.claude/skills/skill-name/` | `~/.cursor/skills/skill-name/` | All your projects |
+| Project | `.claude/skills/skill-name/` | `.cursor/skills/skill-name/` | Shared via repository |
 
 ### SKILL.md structure
 
@@ -183,6 +183,34 @@ Keep references one level deep. Deeply nested references get partially read.
 | **Medium** (pseudocode) | Preferred pattern with wiggle room | Report generation |
 | **Low** (scripts) | Fragile ops, consistency critical | Database migrations |
 
+### 5. Plain sentences, each with its reason
+
+Write a rule the way you would say it to a colleague, with the reason in the same sentence: "Show the draft before
+running `gh issue create`, because an issue is public the moment it exists." Current models over-apply capitalized
+rules ("NEVER", "MUST", "IMPORTANT"), including in places the rule was never meant for. The reason is what tells the
+agent where the rule stops.
+
+State each rule once. A "Critical Rules" section followed by an "Anti-Patterns" section that repeats it in the
+negative doubles the tokens and adds nothing.
+
+### 6. Goal first, steps where order matters
+
+Say what the skill is for and what a good result looks like. Number the steps only for a real procedure (a release,
+a migration, a fixed report format). For work that takes judgment, the agent picks better steps than a script written
+in advance.
+
+### 7. A skill is a prompt, so enforce what must hold with code
+
+An agent can skip an instruction. When something has to happen every time (validate the output, never write outside
+a folder), put it in a script the skill runs, or point the user to a hook or CI check, and keep one sentence in the
+skill saying why.
+
+### 8. Name capabilities, not one agent's tools
+
+"Ask with the agent's question tool" and "drive a real browser" work in every agent. A hardcoded tool name
+(`AskQuestion`, one MCP server's `navigate`) works in one. Where the exact name helps, give it per agent in
+parentheses.
+
 ---
 
 ## Anti-Patterns
@@ -207,7 +235,17 @@ Pick one term and stick with it: always "endpoint" (not mixing "URL", "route", "
 - Bad: `helper`, `utils`, `tools`
 
 ### 5. Windows-style paths
-Always use forward slashes: `scripts/helper.py`
+Use forward slashes: `scripts/helper.py`
+
+### 6. Absolute paths to one machine
+`/Users/name/...` works for one person. Use paths relative to the skill folder.
+
+### 7. Describing what the agent can read
+A tour of the repo's folders or stack goes stale and tells the agent nothing it would not find. Write what the code
+does not show.
+
+### 8. Patches for an old model's mistake
+A rule added because a model got something wrong months ago may now cause a different mistake. Re-test before keeping it.
 
 ---
 
@@ -280,6 +318,9 @@ Before finalizing any skill (creation or audit), verify:
 - [ ] SKILL.md body is under 500 lines
 - [ ] Consistent terminology throughout
 - [ ] Examples are concrete, not abstract
+- [ ] Rules are plain sentences with reasons: no capitalized emphasis, each stated once
+- [ ] Anything that must hold every time is a script or check, not only a sentence
+- [ ] No tool names or paths that work in only one agent or on one machine
 
 ### Structure
 - [ ] File references are one level deep

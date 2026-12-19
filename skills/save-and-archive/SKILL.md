@@ -2,9 +2,9 @@
 name: save-and-archive
 description: >-
   Land finished worktree work onto main for solo projects: auto-commit pending
-  changes, sync with origin/main resolving conflicts inside the worktree,
-  fast-forward main, push, and remove the worktree so the conversation can be
-  archived. Use when the user says save and archive, land this worktree, ship
+  changes, sync with origin/main resolving conflicts inside the worktree, run
+  the repo's checks, fast-forward main, push, and remove the worktree so the
+  conversation can be archived. Use when the user says save and archive, land this worktree, ship
   this to main, push this conversation's work to main, guardar y archivar, or
   says they're done with a worktree conversation and want the work saved on
   main before closing it.
@@ -78,7 +78,26 @@ git merge origin/main
   ones; when intent is ambiguous (both sides changed the same logic), show the
   conflict and ask the user. Commit the merge, then continue.
 
-## Step 3: Fast-forward main
+## Step 3: Run the repo's checks
+
+Main is what every later worktree branches from, so a broken main costs every
+conversation after this one. Run the checks on the merged result, here in the
+worktree, before main moves.
+
+Use the first of these that exists:
+
+1. `scripts/check.sh`
+2. A check, verify, or test command named in `AGENTS.md` or `CLAUDE.md`
+3. The manifest's test script (`package.json` `scripts.test`, `make test`,
+   `cargo test`, and so on)
+
+- **Pass:** continue.
+- **Fail:** leave main alone and report the failing output. If this branch's
+  work caused it, fix it in the worktree and rerun. If `origin/main` fails
+  the same way without this branch, say so and ask whether to land anyway.
+- **No check command found:** continue, and say so in the final report.
+
+## Step 4: Fast-forward main
 
 Main was just merged into the branch, so main can always fast-forward to the
 branch tip -- no merge bubble, individual commits intact:
@@ -90,7 +109,7 @@ git -C "$MAIN_ROOT" merge --ff-only "$BRANCH"
 If this fails, main moved after the fetch (rare in solo projects). Go back to
 Step 2 once; if it fails again, abort and report.
 
-## Step 4: Push
+## Step 5: Push
 
 ```bash
 git -C "$MAIN_ROOT" push origin main
@@ -99,7 +118,7 @@ git -C "$MAIN_ROOT" push origin main
 If rejected as non-fast-forward, someone pushed in between: go back to Step 2
 once; if it fails again, abort and report. Never `--force`.
 
-## Step 5: Clean up the worktree
+## Step 6: Clean up the worktree
 
 Same flow as the `git-worktrees` cleanup, minus the PR check.
 
@@ -120,11 +139,12 @@ Same flow as the `git-worktrees` cleanup, minus the PR check.
    `worktree remove` fails because the tree is dirty, something slipped past
    Step 1: stop and report, do not `--force`.
 
-## Step 6: Report
+## Step 7: Report
 
 ```
 Landed on main.
   commits:   <n> commit subjects from this branch>
+  checks:    <command> passed   (or: none found, landed unverified)
   main:      origin/main @ <short-sha>
   worktree:  <WT_PATH> removed, branch <BRANCH> deleted
 
@@ -134,7 +154,8 @@ Safe to archive this conversation.
 ## What this skill does NOT do
 
 - No PR, no review gate -- it assumes a solo project.
-- No test/build gate -- verification happens during the conversation
-  (see `verification-before-completion`), not at landing time.
+- It runs the checks the repo already has and writes no new ones. Whether
+  the change does what was asked is verified during the conversation (see
+  `verification-before-completion`).
 - Never resolves conflicts on main, never force-pushes, never `--force`
   removes a dirty worktree.

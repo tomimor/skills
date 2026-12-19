@@ -11,12 +11,12 @@ description:
 
 Create concise, well-labeled GitHub issues in the current repo using the predefined issue templates.
 
-## Critical Rules
+## Rules
 
-1. **Clarification gate:** If the user's description is vague or missing key details, STOP and use the **Ask User
-   Questions** tool to ask for specifics before drafting. Never guess what the issue is about.
-2. **Confirmation gate:** NEVER run `gh issue create` without showing the full draft to the user first and receiving
-   explicit approval.
+1. **Ask when the description is vague.** If key details are missing, ask the user for specifics before drafting
+   (with the question tool, when the agent has one). A guessed issue sends whoever picks it up in the wrong direction.
+2. **Show the full draft and wait for approval before running `gh issue create`.** An issue is visible, and notifies
+   everyone watching the repo, the moment it exists.
 3. **Conciseness over completeness:** Each section in the issue body should be 2-4 sentences max. Only include sections
    the user provided content for. Prefer brevity over verbosity.
 
@@ -148,8 +148,7 @@ After creation, display the issue URL as a clickable markdown link:
 
 ## Anti-Patterns
 
-- Do NOT create the issue on GitHub without explicit user approval
-- Do NOT skip label assignment -- always check available labels and pick the best fit
-- Do NOT write walls of text in the issue body
-- Do NOT include solution proposals unless the user provides one or explicitly asks
-- Do NOT hardcode labels -- always fetch dynamically from the repo
+- Skipping labels, or hardcoding them. Label sets differ per repo and change over time, so fetch them each run and
+  pick the best fit.
+- Proposing a solution the user did not give or ask for. The issue states the problem, and a guessed fix anchors
+  whoever picks it up.

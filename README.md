@@ -59,15 +59,15 @@ Every skill, mine or third-party, is discoverable from one `skills/` directory. 
 | 🟦 [gh-issue-triage](skills/gh-issue-triage/SKILL.md) | Score open, unassigned issues against an AI-readiness rubric and return the top 3 with a ready-to-paste kickoff prompt each. |
 | 🟦 [git-worktrees](skills/git-worktrees/SKILL.md) | Give every agent conversation its own branch in its own directory, so parallel chats stop clobbering each other. |
 | 🟦 [update-branch](skills/update-branch/SKILL.md) | Pull the latest from main and merge it into the current working branch. |
-| 🟦 [save-and-archive](skills/save-and-archive/SKILL.md) | Land a worktree onto main in solo projects: auto-commit, sync, resolve conflicts, fast-forward, push, and remove the worktree. |
+| 🟦 [save-and-archive](skills/save-and-archive/SKILL.md) | Land a worktree onto main in solo projects: auto-commit, sync, resolve conflicts, run the repo's checks, fast-forward, push, and remove the worktree. |
 
 ### 🔍 Debugging & QA
 
 | Skill | What it does |
 |-------|--------------|
 | 🟦 [verification-before-completion](skills/verification-before-completion/SKILL.md) | A gate that blocks "done" claims without fresh, executed proof. Adapted from [obra/superpowers](https://github.com/obra/superpowers). |
-| 🟦 [qa-manual](skills/qa-manual/SKILL.md) | Drive a web feature through Chrome MCP across the happy path + 2–3 edge cases, capturing screenshots, console errors, and network failures. |
-| 🟦 [investigate](skills/investigate/SKILL.md) | Root-cause debugging under the Iron Law: no fix without a confirmed cause. Five phases, 3-strike escalation. Adapted from [gstack](https://github.com/garrytan/gstack). |
+| 🟦 [qa-manual](skills/qa-manual/SKILL.md) | Drive a web feature through a real browser across the happy path + 2–3 edge cases, capturing screenshots, console errors, and network failures. |
+| 🟦 [investigate](skills/investigate/SKILL.md) | Root-cause debugging: no fix until the cause is confirmed. Five phases, with escalation when hypotheses keep failing. Adapted from [gstack](https://github.com/garrytan/gstack). |
 | 🟦 [benchmark](skills/benchmark/SKILL.md) | Performance-regression detection for web pages: capture baselines, compare runs, flag regressions. Adapted from [gstack](https://github.com/garrytan/gstack). |
 | 🟦 [blazing-fast-web](skills/blazing-fast-web/SKILL.md) | Make a web app measurably faster on five fronts: unnecessary re-renders, bundle size (lazy loading), requests and caching, slow queries and N+1, and images/fonts/scripts. Measures before and after every change (Chrome DevTools, Playwright, and Sentry MCPs, or its bundled page/endpoint measurement scripts), keeps only what the numbers prove, and stops once the goals are met. |
 | 🟦 [agent-guide-bootstrap](skills/agent-guide-bootstrap/SKILL.md) | Bootstrap a full `AGENTS.md` + `.agents/` guide system using progressive disclosure. |

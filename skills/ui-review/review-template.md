@@ -19,7 +19,7 @@ Use this structure when generating the final review report in Phase 4.
 
 **Pass / Fail**: Does this page look AI-generated?
 
-{If fail, list specific tells from the frontend-design skill's DON'T guidelines:}
+{If fail, list specific tells, using Impeccable's quality floor (`reference/craft-floor.md`):}
 - {Tell 1: e.g., "Uses the AI color palette: cyan accent on dark background"}
 - {Tell 2: e.g., "Identical card grid with icon + heading + text repeated 3x"}
 

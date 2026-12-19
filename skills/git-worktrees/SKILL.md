@@ -23,7 +23,7 @@ The user's flow this skill is built around:
 
 ## Pre-flight Guard
 
-Run this at the start of every conversation that touches code, before doing anything else.
+Run this before the first git operation whenever this skill is active.
 
 ### Step 1: Detect
 
@@ -59,8 +59,8 @@ Classify by the first matching row, top to bottom:
 | `ACTUAL` is empty | Detached HEAD at `<DETACHED_SHA>`. | `git checkout <EXPECTED>`. If the SHA holds unique work, run `git branch rescue/<ts> <DETACHED_SHA>` first. See recovery.md Scenario F. |
 | `HOLDER` is set and != `ROOT` | Branch `<EXPECTED>` is already checked out at `<HOLDER>`. Git can't share branches across worktrees. | Open that worktree instead, or pick a different branch here. See recovery.md Scenario G. |
 | `LOCAL_BRANCH` is empty | Branch `<EXPECTED>` no longer exists locally. | `git fetch origin && git checkout -B <EXPECTED> origin/<EXPECTED>` if the remote has it, else remove this worktree via the cleanup flow. |
-| `STATUS` is non-empty | Uncommitted changes sitting on the wrong branch (`<ACTUAL>`). | Ask via `AskQuestion`: (a) move via stash + switch + pop (recovery.md Scenario A), (b) commit here on `<ACTUAL>` if they really belong, (c) discard. |
-| `AHEAD` > 0 | `<AHEAD>` unpushed commits on `<ACTUAL>` that may belong on `<EXPECTED>`. | Stop. Do NOT auto-reset. See recovery.md Scenario B (reflog + cherry-pick). |
+| `STATUS` is non-empty | Uncommitted changes sitting on the wrong branch (`<ACTUAL>`). | Ask with the agent's question tool: (a) move via stash + switch + pop (recovery.md Scenario A), (b) commit here on `<ACTUAL>` if they really belong, (c) discard. |
+| `AHEAD` > 0 | `<AHEAD>` unpushed commits on `<ACTUAL>` that may belong on `<EXPECTED>`. | Don't reset: the unpushed commits would be lost. Report and follow recovery.md Scenario B (reflog + cherry-pick). |
 | Otherwise | Stray `git checkout`. Clean worktree, branch exists, no other worktree holds it. | `git checkout <EXPECTED>` -- safe single command. |
 
 ### Step 3: Report
@@ -81,7 +81,7 @@ Proposed fix:
 <extra context: linked recovery.md scenario, what to back up first, etc.>
 ```
 
-Then stop. Wait for explicit user confirmation before running the proposed command. Never run anything destructive (`reset`, `branch -D`, `checkout -- .`, `--force` flags) without an extra confirmation step.
+Then wait for the user to confirm before running the proposed command. Anything destructive (`reset`, `branch -D`, `checkout -- .`, `--force` flags) needs its own confirmation, because the commits or changes it discards may exist nowhere else.
 
 ## Start Work on a New Issue / Branch
 
@@ -103,7 +103,7 @@ If the current dir is already that path, you're in the main checkout. Otherwise 
   ```
   Slugify to `<n>-<short-kebab-title>` (lowercase, hyphens, max ~40 chars).
 - If the user gave a branch name, use it verbatim.
-- Otherwise, ask once via `AskQuestion` with a sensible default option.
+- Otherwise, ask once with the agent's question tool (`AskUserQuestion` in Claude Code, `AskQuestion` in Cursor), offering a sensible default.
 
 ### Step 3: Refresh the base
 
@@ -135,9 +135,11 @@ git -C "$MAIN_ROOT" worktree add "$WT_PATH" "origin/$BRANCH"
 
 ### Step 5: Reseat the agent into the worktree
 
-Try the Cursor MCP first; fall back cleanly for any other agent.
+Use the agent's own reseat mechanism if it has one; fall back cleanly otherwise.
 
-- **If `cursor-app-control.move_agent_to_root` is available**, call it with `rootPath="$WT_PATH"`. From this point the conversation continues rooted in the new worktree.
+- **Cursor:** if `cursor-app-control.move_agent_to_root` is available, call it with `rootPath="$WT_PATH"`.
+- **Claude Code:** if the `EnterWorktree` tool is available, use it to move the session into the worktree.
+- From that point the conversation continues rooted in the new worktree.
 - **Otherwise**, print:
   ```
   Worktree ready: <WT_PATH>
@@ -149,7 +151,7 @@ Try the Cursor MCP first; fall back cleanly for any other agent.
     cd     "<WT_PATH>"     # for terminal-based agents
   ```
 
-Do not try to detect the agent via environment variables. Try the MCP call, fall back if it isn't there.
+Don't detect the agent through environment variables, which are unreliable across versions. Try the tool, and fall back if it isn't there.
 
 ### Step 6: Report
 
@@ -199,7 +201,8 @@ BRANCH=$(git branch --show-current)
 
 Before removing the worktree directory, move out of it -- otherwise the agent ends up in a ghost cwd.
 
-- If `cursor-app-control.move_agent_to_root` is available, call it with `rootPath="$MAIN_ROOT"`.
+- Cursor: if `cursor-app-control.move_agent_to_root` is available, call it with `rootPath="$MAIN_ROOT"`.
+- Claude Code: if the `ExitWorktree` tool is available, use it.
 - Otherwise, tell the user to open the main root in their agent before continuing.
 
 ### Step 4: Remove the worktree
@@ -221,12 +224,11 @@ If `branch -d` fails because the branch isn't merged locally (e.g. squash-merged
 
 ## Anti-Patterns
 
-- Do NOT `git checkout` a different branch inside an existing worktree. Create a new worktree instead.
-- Do NOT nest worktrees inside the main checkout. Always use a sibling directory.
-- Do NOT share a worktree between two agent conversations.
-- Do NOT `rm -rf` a worktree directory manually. Always go through `git worktree remove`.
-- Do NOT remove the worktree before reseating the agent out of it.
-- Do NOT sniff `CURSOR_*` / `CLAUDE_*` env vars to pick a strategy. Try the MCP, fall back.
+- Don't `git checkout` a different branch inside an existing worktree. Create a new worktree instead, so each
+  directory keeps meaning one branch.
+- Don't nest worktrees inside the main checkout. Use a sibling directory, or the main checkout sees the nested files.
+- Don't share a worktree between two agent conversations.
+- Don't `rm -rf` a worktree directory. `git worktree remove` also clears git's record of it.
 
 ## Recovery
 
