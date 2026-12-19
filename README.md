@@ -252,7 +252,7 @@ cp -r skills/pr-dashboard ~/.claude/skills/     # Claude Code
 | `--force` | Overwrite existing skills without confirming |
 | `--symlink` | Symlink skills into the target instead of copying (live edits) |
 | `--self` | Wire this repo into your own `~/.cursor` and `~/.claude` with edit-once symlinks |
-| `--check` | Validate frontmatter, `SKILLS`-array sync, and that `README.md` and `index.html` list every skill with the right count, then exit (used in CI) |
+| `--check` | Validate frontmatter, `SKILLS`-array sync, that `README.md` and `index.html` list every skill with the right count, and that own prose has no em dash, then exit (used in CI) |
 | `update` | Pull this repo, update the vendor packs, publish that update as a pull request it merges once CI passes, and re-link every skill into `~/.cursor` and `~/.claude`. Once `--self` has run it works from any folder as `skills update` |
 | `--update-vendor [name...]` | Update vendor submodules to their latest upstream (all, or only the named ones), re-link their skills, and publish the result as a merged pull request |
 | `--no-pr` | With `update` or `--update-vendor`: keep the vendor update local instead of opening a pull request |

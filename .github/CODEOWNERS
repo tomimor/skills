@@ -1,0 +1,7 @@
+# The files that decide what gets checked and what gets installed. These only
+# block a merge once a branch rule on main requires code-owner review.
+/.github/           @tomimor
+/.claude/           @tomimor
+/scripts/check.sh   @tomimor
+/install.sh         @tomimor
+/REVIEW.md          @tomimor
