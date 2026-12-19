@@ -11,11 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: shellcheck install.sh
-        run: shellcheck install.sh
-
-      - name: install.sh --help smoke test
-        run: bash install.sh --help
-
-      - name: validate skills (frontmatter + array sync)
-        run: bash install.sh --check
+      # The same script the Stop hook and a local run use, so CI cannot drift
+      # from what was checked before the push.
+      - name: run every check
+        run: bash scripts/check.sh

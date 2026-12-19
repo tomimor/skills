@@ -54,6 +54,16 @@ VENDOR_SKILLS=(
   "agent-browser:vercel-labs/agent-browser:skill-data:modern-web-guidance"
 )
 
+# Paths (relative to the repo root, matched as prefixes) allowed to contain the
+# em dash that AGENTS.md bans from own prose: scraped data, test fixtures, the
+# skill that follows Google style, and writing-voice until its rewrite lands.
+EM_DASH_EXEMPT=(
+  "skills/writing-google-style/"
+  "skills/writing-voice/SKILL.md"
+  "skills/footer-design/data/"
+  "skills/footer-design/evals/"
+)
+
 TARGET_DIR=""
 INSTALL_ALL=false
 SINGLE_SKILL=""
@@ -416,8 +426,9 @@ usage() {
 |(live edits)
 --self|Wire this repo into your own ~/.cursor and ~/.claude
 |(edit-once symlinks)
---check|Validate frontmatter, SKILLS-array sync, and the
-|README/index.html catalogs, then exit
+--check|Validate frontmatter, SKILLS-array sync, the
+|README/index.html catalogs, and the no-em-dash rule,
+|then exit
 --update-vendor [name...]|Update vendor submodules to their latest upstream
 |(all, or only the named ones), re-link their skills,
 |and publish the result as a merged pull request
@@ -942,7 +953,7 @@ publish_vendor_update() {
   if ! spin "Pushing $branch" "${g[@]}" push --quiet -u origin "$branch"; then
     report_failure "Could not push $branch"
     # Back to the base branch with the update staged again, as it was.
-    "${g[@]}" checkout -q "$base" && "${g[@]}" cherry-pick -n "$branch" &>/dev/null || true
+    if "${g[@]}" checkout -q "$base"; then "${g[@]}" cherry-pick -n "$branch" &>/dev/null || true; fi
     "${g[@]}" branch -q -D "$branch" &>/dev/null || true
     return 1
   fi
@@ -1092,9 +1103,9 @@ in_array() {
 }
 
 # Validate every own skill (directory with a SKILL.md), that the SKILLS array
-# stays in sync with the directories on disk, and that README.md and index.html
-# catalog every skill (own and vendor). Returns non-zero on any problem so it
-# can gate CI.
+# stays in sync with the directories on disk, that README.md and index.html
+# catalog every skill (own and vendor), and that own prose has no em dash.
+# Returns non-zero on any problem so it can gate CI.
 check_skills() {
   local src="$SCRIPT_DIR/skills"
   local errors=0
@@ -1191,6 +1202,27 @@ check_skills() {
     echo "  ${C_RED}✗${C_RESET} index.html tagline says ${tagline:-?} skills but skills/ has $total entries"
     errors=$((errors + 1))
   fi
+
+  # The em dash is banned from own prose (AGENTS.md), so it is checked here
+  # instead of left to whoever is writing. Vendor skills are upstream's.
+  local em_dash=$'\xe2\x80\x94'
+  local -a scan=()
+  local candidate
+  for candidate in AGENTS.md README.md REVIEW.md index.html install.sh scripts .claude .github; do
+    if [[ -e "$SCRIPT_DIR/$candidate" ]]; then scan+=("$SCRIPT_DIR/$candidate"); fi
+  done
+  for s in "${dir_skills[@]}"; do scan+=("$src/$s"); done
+  local hit rel exempt skip
+  while IFS= read -r hit; do
+    rel="${hit#"$SCRIPT_DIR"/}"
+    skip=false
+    for exempt in "${EM_DASH_EXEMPT[@]}"; do
+      if [[ "$rel" == "$exempt"* ]]; then skip=true; break; fi
+    done
+    if [[ "$skip" = true ]]; then continue; fi
+    echo "  ${C_RED}✗${C_RESET} $rel:$(grep -n -m1 -- "$em_dash" "$hit" | cut -d: -f1): em dash in own prose (use a comma, colon, parentheses or period)"
+    errors=$((errors + 1))
+  done < <(grep -rIl -- "$em_dash" "${scan[@]}" 2>/dev/null)
 
   if [[ $errors -eq 0 ]]; then
     ok "$total skills valid and cataloged (${#dir_skills[@]} own, $(( total - ${#dir_skills[@]} )) vendor)"
